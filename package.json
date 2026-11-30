@@ -6,9 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed": "node scripts/seed.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "@opennextjs/cloudflare": "^1.20.19",
+    "@vercel/blob": "^2.9.0",
     "framer-motion": "^14.0.0",
     "motion": "^14.0.0",
     "next": "16.3.5",
@@ -24,7 +33,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.169.1"
   },
   "packageManager": "pnpm@11.9.0"
 }

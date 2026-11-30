@@ -7,8 +7,10 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { VerificationBadge } from '@/components/VerificationBadge';
 import LightboxImage from '@/components/LightboxImage';
 import { ProjectsTabs } from '@/components/ProjectsTabs';
+import { getCachedPortfolioItems } from '@/lib/db';
 
-export default function Home() {
+export default async function Home() {
+  const portfolioItems = await getCachedPortfolioItems();
   return (
     <div className="flex flex-col flex-1 items-center font-sans min-h-screen text-foreground">
       <main className="flex flex-1 w-full max-w-[569px] flex-col items-center pt-9 pb-0 px-4 md:px-0 gap-16">
@@ -110,7 +112,7 @@ export default function Home() {
         </div>
 
         {/* Projects */}
-        <ProjectsTabs />
+        <ProjectsTabs items={portfolioItems} />
 
         {/* Tech Stack */}
         <div className="flex flex-col gap-7 w-full">
@@ -217,7 +219,8 @@ export default function Home() {
           <SocialLinks />
           
           <div className="w-full flex justify-center pt-8">
-            <Image src="/assets/footer-curve.svg" alt="Curve" width={77} height={124} />
+            <Image src="/assets/footer-curve-light.svg" alt="Signature" width={77} height={124} className="dark:hidden" />
+            <Image src="/assets/footer-curve.svg" alt="Signature" width={77} height={124} className="hidden dark:block" />
           </div>
 
           <div className="hidden md:flex justify-between items-center w-full mt-4">

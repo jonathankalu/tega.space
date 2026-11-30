@@ -1,106 +1,215 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CaseStudyLink } from "./CaseStudyLink";
+import type { PortfolioItem } from "@/lib/types";
 
-export function ProjectsTabs() {
-  const [activeTab, setActiveTab] = useState<"projects" | "explorations">("projects");
+type TabKey = "projects" | "explorations";
+
+interface ProjectsTabsProps {
+  items: PortfolioItem[];
+}
+
+function getCaseStudyHref(item: PortfolioItem): string | null {
+  if (!item.hasCaseStudy || item.status === "in_progress") return null;
+  return item.slug === "boba-ai" ? "/boba-ai" : `/projects/${item.slug}`;
+}
+
+function getViewHref(item: PortfolioItem): string | null {
+  if (item.status === "in_progress") return null;
+  const url = item.externalUrl?.trim() || item.caseStudy?.liveUrl?.trim() || "";
+  return url || null;
+}
+
+function PortfolioCard({ item }: { item: PortfolioItem }) {
+  const caseStudyHref = getCaseStudyHref(item);
+  const viewHref = !caseStudyHref ? getViewHref(item) : null;
+  const label = item.subtitle ? `${item.title}  -  ${item.subtitle}` : item.title;
+  const coverStyle = {
+    "--cover-h": `${item.coverHeight || 496}px`,
+  } as CSSProperties;
+
+  return (
+    <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group">
+      {caseStudyHref ? (
+        <Link
+          href={caseStudyHref}
+          style={coverStyle}
+          className="relative w-full h-[319px] md:h-[var(--cover-h)] rounded-[8px] overflow-hidden block cursor-pointer"
+        >
+          <Image
+            src={item.coverImage}
+            alt={item.title}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+          />
+        </Link>
+      ) : viewHref ? (
+        <a
+          href={viewHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={coverStyle}
+          className="relative w-full h-[319px] md:h-[var(--cover-h)] rounded-[8px] overflow-hidden block cursor-pointer"
+        >
+          <Image
+            src={item.coverImage}
+            alt={item.title}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+          />
+        </a>
+      ) : (
+        <div
+          style={coverStyle}
+          className="relative w-full h-[319px] md:h-[var(--cover-h)] rounded-[8px] overflow-hidden"
+        >
+          <Image
+            src={item.coverImage}
+            alt={item.title}
+            fill
+            className="object-cover"
+          />
+        </div>
+      )}
+
+      <div className="flex justify-between items-center gap-3 py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
+        {caseStudyHref ? (
+          <Link
+            href={caseStudyHref}
+            className="whitespace-pre-wrap hover:underline truncate"
+          >
+            {label}
+          </Link>
+        ) : viewHref ? (
+          <a
+            href={viewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-pre-wrap hover:underline truncate"
+          >
+            {label}
+          </a>
+        ) : (
+          <span className="whitespace-pre-wrap truncate">{label}</span>
+        )}
+
+        {item.status === "in_progress" ? (
+          <div className="flex items-center gap-1.5 text-sm text-muted flex-shrink-0">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500" />
+            </span>
+            <span>In Progress</span>
+          </div>
+        ) : caseStudyHref ? (
+          <CaseStudyLink href={caseStudyHref} />
+        ) : viewHref ? (
+          <a
+            href={viewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-sm text-muted group-hover:text-primary transition-colors flex-shrink-0"
+          >
+            <span>View</span>
+            <Image
+              src="/assets/arrow-up-right.svg"
+              alt="View"
+              width={14}
+              height={14}
+              className="opacity-70 group-hover:opacity-100 transition-opacity"
+            />
+          </a>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function ProjectsTabs({ items }: ProjectsTabsProps) {
+  const [activeTab, setActiveTab] = useState<TabKey>("projects");
+
+  const projects = items.filter((item) => item.category === "project");
+  const explorations = items.filter((item) => item.category === "exploration");
 
   return (
     <div id="projects" className="flex flex-col gap-7 w-full scroll-mt-24">
       {/* Tabs */}
       <div className="flex gap-5 items-center">
-        <div 
-          className="flex items-center gap-1.5 cursor-pointer group"
+        <button
+          type="button"
+          className="flex items-center gap-1.5 cursor-pointer group focus:outline-none"
           onClick={() => setActiveTab("projects")}
         >
-          {activeTab === "projects" ? (
-            <div className="w-1.5 h-1.5 min-w-[6px] min-h-[6px] flex-shrink-0 bg-primary rounded-full"></div>
-          ) : (
-            <div className="w-1.5 h-1.5 min-w-[6px] min-h-[6px] flex-shrink-0 bg-transparent group-hover:bg-primary/50 rounded-full transition-colors"></div>
-          )}
-          <span className={`text-sm transition-colors ${activeTab === 'projects' ? 'text-primary' : 'text-muted group-hover:text-primary'}`}>Projects</span>
-        </div>
-        
-        <div 
-          className="flex items-center gap-1.5 cursor-pointer group"
+          <div
+            className={`w-1.5 h-1.5 min-w-[6px] min-h-[6px] flex-shrink-0 rounded-full transition-colors ${
+              activeTab === "projects"
+                ? "bg-primary"
+                : "bg-transparent group-hover:bg-primary/50"
+            }`}
+          />
+          <span
+            className={`text-sm transition-colors ${
+              activeTab === "projects"
+                ? "text-primary"
+                : "text-muted group-hover:text-primary"
+            }`}
+          >
+            Projects
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="flex items-center gap-1.5 cursor-pointer group focus:outline-none"
           onClick={() => setActiveTab("explorations")}
         >
-          {activeTab === "explorations" ? (
-            <div className="w-1.5 h-1.5 min-w-[6px] min-h-[6px] flex-shrink-0 bg-primary rounded-full"></div>
-          ) : (
-            <div className="w-1.5 h-1.5 min-w-[6px] min-h-[6px] flex-shrink-0 bg-transparent group-hover:bg-primary/50 rounded-full transition-colors"></div>
-          )}
-          <span className={`text-sm transition-colors ${activeTab === 'explorations' ? 'text-primary' : 'text-muted group-hover:text-primary'}`}>Explorations</span>
-        </div>
+          <div
+            className={`w-1.5 h-1.5 min-w-[6px] min-h-[6px] flex-shrink-0 rounded-full transition-colors ${
+              activeTab === "explorations"
+                ? "bg-primary"
+                : "bg-transparent group-hover:bg-primary/50"
+            }`}
+          />
+          <span
+            className={`text-sm transition-colors ${
+              activeTab === "explorations"
+                ? "text-primary"
+                : "text-muted group-hover:text-primary"
+            }`}
+          >
+            Explorations
+          </span>
+        </button>
       </div>
 
       {/* Projects Content */}
-      <div className={`flex-col gap-4 w-full transition-opacity duration-300 ${activeTab === "projects" ? "flex opacity-100" : "hidden opacity-0"}`}>
-        <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group cursor-pointer">
-          <Link href="/boba-ai" className="relative w-full h-[319px] md:h-[496px] rounded-[8px] overflow-hidden block">
-            <Image src="/assets/PR-1.png" alt="Boba AI" fill className="object-cover transition-transform duration-300 group-hover:scale-[1.01]" />
-          </Link>
-          <div className="flex justify-between items-center py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
-            <Link href="/boba-ai" className="whitespace-pre-wrap hover:underline">
-              Boba AI  -  Fully Automated workflow
-            </Link>
-            <CaseStudyLink href="/boba-ai" />
-          </div>
-        </div>
-
-        <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group cursor-pointer">
-          <div className="relative w-full h-[319px] md:h-[496px] rounded-[8px] overflow-hidden">
-            <Image src="/assets/PR-2.png" alt="Metis" fill className="object-cover" />
-          </div>
-          <div className="flex justify-between items-center py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
-            <span className="whitespace-pre-wrap">Metis  -  Stock App</span>
-            <CaseStudyLink href="#" />
-          </div>
-        </div>
-
-        <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group cursor-pointer">
-          <div className="relative w-full h-[319px] md:h-[496px] rounded-[8px] overflow-hidden">
-            <Image src="/assets/PR-3.png" alt="Lux" fill className="object-cover" />
-          </div>
-          <div className="flex justify-between items-center py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
-            <span>Lux - studio. GenAI</span>
-            <CaseStudyLink href="#" />
-          </div>
-        </div>
+      <div
+        className={`flex-col gap-4 w-full transition-opacity duration-300 ${
+          activeTab === "projects" ? "flex opacity-100" : "hidden opacity-0"
+        }`}
+      >
+        {projects.length > 0 ? (
+          projects.map((item) => <PortfolioCard key={item.id} item={item} />)
+        ) : (
+          <p className="text-sm text-muted py-6">No projects yet.</p>
+        )}
       </div>
 
       {/* Explorations Content */}
-      <div className={`flex-col gap-4 w-full transition-opacity duration-300 ${activeTab === "explorations" ? "flex opacity-100" : "hidden opacity-0"}`}>
-        <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group cursor-pointer">
-          <div className="relative w-full h-[319px] md:h-[424px] rounded-[8px] overflow-hidden">
-            <Image src="/assets/EX1.png" alt="Arc AI" fill className="object-cover" />
-          </div>
-          <div className="flex justify-between items-center py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
-            <span className="whitespace-pre-wrap">Arc AI  -  Build apps with AI</span>
-          </div>
-        </div>
-
-        <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group cursor-pointer">
-          <div className="relative w-full h-[319px] md:h-[382px] rounded-[8px] overflow-hidden">
-            <Image src="/assets/EX2.png" alt="Northline" fill className="object-cover" />
-          </div>
-          <div className="flex justify-between items-center py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
-            <span className="whitespace-pre-wrap">Northline - Architecture studio</span>
-          </div>
-        </div>
-
-        <div className="flex flex-col w-full md:max-w-[569px] md:mx-auto group cursor-pointer">
-          <div className="relative w-full h-[319px] md:h-[319px] rounded-[8px] overflow-hidden">
-            <Image src="/assets/EX3.png" alt="Dream" fill className="object-cover" />
-          </div>
-          <div className="flex justify-between items-center py-4 text-muted text-sm bg-transparent group-hover:text-primary transition-colors">
-            <span className="whitespace-pre-wrap">Dream - Agentic design tool</span>
-            <CaseStudyLink href="#" />
-          </div>
-        </div>
+      <div
+        className={`flex-col gap-4 w-full transition-opacity duration-300 ${
+          activeTab === "explorations" ? "flex opacity-100" : "hidden opacity-0"
+        }`}
+      >
+        {explorations.length > 0 ? (
+          explorations.map((item) => <PortfolioCard key={item.id} item={item} />)
+        ) : (
+          <p className="text-sm text-muted py-6">No explorations yet.</p>
+        )}
       </div>
     </div>
   );
