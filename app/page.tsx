@@ -6,6 +6,7 @@ import { CaseStudyLink } from '@/components/CaseStudyLink';
 import ThemeToggle from '@/components/ThemeToggle';
 import { VerificationBadge } from '@/components/VerificationBadge';
 import LightboxImage from '@/components/LightboxImage';
+import { PicsGallery } from '@/components/PicsGallery';
 import { ProjectsTabs } from '@/components/ProjectsTabs';
 import { getCachedPortfolioItems } from '@/lib/db';
 
@@ -143,7 +144,12 @@ export default async function Home() {
                   <span className="text-[#737373] text-sm">Lofi girl</span>
                 </div>
               </div>
-              <a href="#" className="flex items-center gap-1.5 text-[#737373] text-sm hover:text-[#E5E5E5] transition-colors px-1 pb-0.5 flex-shrink-0">
+              <a
+                href="https://open.spotify.com/playlist/0vvXsWCC9xrXsKd4FyS8kM"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-[#737373] text-sm hover:text-[#E5E5E5] transition-colors px-1 pb-0.5 flex-shrink-0"
+              >
                 Listen on spotify
                 <Image src="/assets/spotify.svg" alt="Spotify" width={14} height={14} />
               </a>
@@ -196,12 +202,7 @@ export default async function Home() {
                 <span className="text-muted text-sm">Pics</span>
                 <Image src="/assets/camera.svg" alt="Camera" width={15} height={15} />
               </div>
-              <div className="flex gap-1 overflow-x-auto w-full scrollbar-hide">
-                <Image src="/assets/pic-1.png" alt="Pic" width={132} height={190} className="object-cover flex-shrink-0 rounded-sm" />
-                <Image src="/assets/pic-2.png" alt="Pic" width={169} height={190} className="object-cover flex-shrink-0 rounded-sm" />
-                <Image src="/assets/pic-3.png" alt="Pic" width={132} height={190} className="object-cover flex-shrink-0 rounded-sm" />
-                <Image src="/assets/pic-4.png" alt="Pic" width={132} height={190} className="object-cover flex-shrink-0 rounded-sm" />
-              </div>
+              <PicsGallery />
             </div>
           </div>
         </div>
