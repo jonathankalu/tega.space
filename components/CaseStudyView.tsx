@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { PortfolioItem } from "@/lib/types";
 
@@ -71,6 +72,103 @@ function StepIndicator({
         );
       })}
     </nav>
+  );
+}
+
+function CaseStudyScreen({
+  src,
+  alt,
+  isCompact,
+  priority,
+}: {
+  src: string;
+  alt: string;
+  isCompact: boolean;
+  priority: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`View ${alt} full size`}
+        className={`group/img relative w-full rounded-xl overflow-hidden shadow-sm border border-border/60 bg-background cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+          isCompact ? "max-w-[554px]" : ""
+        }`}
+      >
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          className="w-full h-auto block [image-rendering:-webkit-optimize-contrast]"
+        />
+        <span className="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-medium bg-black/70 text-white opacity-0 group-hover/img:opacity-100 transition-opacity">
+          Click to zoom
+        </span>
+      </button>
+
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={alt}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md cursor-zoom-out"
+          >
+            <div
+              className="relative max-w-[96vw] max-h-[94vh] flex items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={src}
+                alt={alt}
+                className="max-w-[96vw] max-h-[92vh] w-auto h-auto object-contain rounded-xl shadow-2xl bg-white"
+              />
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close full size image"
+                className="absolute top-3 right-3 text-white bg-black/65 hover:bg-black/90 rounded-full p-2 transition-colors cursor-pointer"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 
@@ -198,7 +296,8 @@ export function CaseStudyView({ item }: { item: PortfolioItem }) {
 
         {/* Dynamic Case Study Sections */}
         {sections.map((section, idx) => {
-          const isCompact = section.imageSize === "compact";
+          const isCompact =
+            item.slug !== "boba-ai" && section.imageSize === "compact";
           const stepIndex = idx + 1;
 
           return (
@@ -236,21 +335,12 @@ export function CaseStudyView({ item }: { item: PortfolioItem }) {
                       activeIndex={stepIndex}
                     />
                   </div>
-                  <div
-                    className={`relative w-full rounded-xl overflow-hidden shadow-sm ${
-                      isCompact
-                        ? "max-w-[554px] h-[240px] sm:h-[300px] md:h-[360px]"
-                        : "h-[260px] sm:h-[360px] md:h-[449px]"
-                    }`}
-                  >
-                    <Image
-                      src={section.imageUrl}
-                      alt={section.imageAlt || `${item.title} - ${section.heading}`}
-                      fill
-                      className="object-cover"
-                      priority={idx === 0}
-                    />
-                  </div>
+                  <CaseStudyScreen
+                    src={section.imageUrl}
+                    alt={section.imageAlt || `${item.title} - ${section.heading}`}
+                    isCompact={isCompact}
+                    priority={idx === 0}
+                  />
                 </div>
               )}
             </div>
