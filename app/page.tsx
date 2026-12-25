@@ -62,6 +62,9 @@ export default async function Home() {
               </span> with over a year of experience, currently leveling up to become an engineer.
             </p>
             <p>
+              I&apos;m a product designer who starts with research, understanding the problem before designing the solution. I care about the full experience of a product, that is, how it looks, how it works, and how it feels, down to details like visual hierarchy and interaction design.
+            </p>
+            <p>
               I design, not just screens but products for companies, startups and clients that solve real world problems and actually convert, whether its Web3, AI or Fintech . Right now, i'm working on <span className="text-primary">Boba AI </span>and other<span className="text-primary"> projects. </span>
             </p>
             <div className="flex items-center pt-2">
