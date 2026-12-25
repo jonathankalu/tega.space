@@ -3,12 +3,18 @@ import Link from 'next/link';
 
 export function CaseStudyLink({ href }: { href: string }) {
   return (
-    <Link 
+    <Link
       href={href}
-      className="group flex items-center gap-1 transition-colors w-max flex-shrink-0"
+      aria-label="Open case study"
+      className="group flex items-center justify-center w-[18px] h-[18px] flex-shrink-0 transition-colors"
     >
-      <span className="text-sm text-muted group-hover:text-primary transition-colors">case study</span>
-      <Image src="/assets/touch-10.svg" alt="Case study" width={18} height={18} />
+      <Image
+        src="/assets/cs-arrow.svg"
+        alt="Open case study"
+        width={10}
+        height={10}
+        className="transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
+      />
     </Link>
   );
 }

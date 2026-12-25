@@ -112,16 +112,18 @@ function PortfolioCard({ item }: { item: PortfolioItem }) {
             href={viewHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-sm text-muted group-hover:text-primary transition-colors flex-shrink-0"
+            className="flex items-center justify-center gap-1 text-sm text-muted group-hover:text-primary transition-colors flex-shrink-0"
           >
             <span>View</span>
-            <Image
-              src="/assets/arrow-up-right.svg"
-              alt="View"
-              width={14}
-              height={14}
-              className="opacity-70 group-hover:opacity-100 transition-opacity"
-            />
+            <span className="w-[18px] h-[18px] flex items-center justify-center flex-shrink-0">
+              <Image
+                src="/assets/cs-arrow.svg"
+                alt="View"
+                width={10}
+                height={10}
+                className="transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
+              />
+            </span>
           </a>
         ) : null}
       </div>

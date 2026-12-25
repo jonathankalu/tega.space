@@ -324,19 +324,29 @@ export async function deletePortfolioItem(id: string): Promise<boolean> {
 
 export const PORTFOLIO_CACHE_TAG = "portfolio";
 
-export const getCachedPortfolioItems = unstable_cache(
+const cachedPortfolioItems = unstable_cache(
   async () => listPortfolioItems(),
   ["portfolio-items-all"],
-  { tags: [PORTFOLIO_CACHE_TAG], revalidate: 3600 }
+  { tags: [PORTFOLIO_CACHE_TAG], revalidate: 60 }
 );
+
+export async function getCachedPortfolioItems(): Promise<PortfolioItem[]> {
+  if (process.env.NODE_ENV !== "production") {
+    return listPortfolioItems();
+  }
+  return cachedPortfolioItems();
+}
 
 export async function getCachedPortfolioItemBySlug(
   slug: string
 ): Promise<PortfolioItem | null> {
+  if (process.env.NODE_ENV !== "production") {
+    return getPortfolioItemBySlug(slug);
+  }
   const fetcher = unstable_cache(
     async () => getPortfolioItemBySlug(slug),
     ["portfolio-item-slug", slug],
-    { tags: [PORTFOLIO_CACHE_TAG], revalidate: 3600 }
+    { tags: [PORTFOLIO_CACHE_TAG], revalidate: 60 }
   );
   return fetcher();
 }

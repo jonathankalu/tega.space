@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/assets/PR-1.png",
+        url: "/assets/boba.png",
         width: 1200,
         height: 630,
         alt: "Tegha — Product Designer & Researcher",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     creator: "@iamtegha_",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/assets/PR-1.png"],
+    images: ["/assets/boba.png"],
   },
   icons: {
     icon: "/icon.png",

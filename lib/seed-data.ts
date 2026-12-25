@@ -8,7 +8,7 @@ export const SEED_PORTFOLIO_ITEMS: PortfolioItem[] = [
     subtitle: "Fully Automated workflow",
     category: "project",
     status: "published",
-    coverImage: "/assets/PR-1.png",
+    coverImage: "/assets/boba.png",
     coverHeight: 496,
     hasCaseStudy: true,
     sortOrder: 1,
